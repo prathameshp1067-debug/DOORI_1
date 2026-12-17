@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block title %}Suggestions — DOORI{% endblock %}
-{% block content %}<section class="form-page"><p class="eyebrow">HELP US IMPROVE</p><h1>Your suggestion matters.</h1><p class="lead">Have an idea for a feature or a better experience? Tell us about it.</p>
+{% block content %}<section class="form-page"><p class="eyebrow">HELP US IMPROVE</p><h1>What should we help you find?</h1><p class="lead">Need a product recommendation or have an idea to improve DOORI? Tell us what you are looking for.</p>
 <form class="panel" method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
 <label>Your name<input name="name" required maxlength="100" value="{{ session.get('username','') }}"></label>
-<label>Your suggestion<textarea name="message" rows="6" required minlength="5" maxlength="3000" placeholder="Write your suggestion..."></textarea></label>
+<label>Your suggestion<textarea name="message" rows="6" required minlength="5" maxlength="3000" placeholder="Tell us your product, budget, preferences or suggestion..."></textarea></label>
 <button class="button" type="submit">Send suggestion</button></form></section>{% endblock %}

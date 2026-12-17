@@ -1,19 +1,19 @@
 {% extends "base.html" %}{% block title %}Your dashboard — DOORI{% endblock %}
 {% block content %}
-<div class="page-heading"><p class="eyebrow">YOUR SPACE</p><h1>Welcome, {{ session.get('username') }}.</h1><p class="lead">Upload a photo and record your opinion.</p></div>
+<div class="page-heading"><p class="eyebrow">YOUR SPACE</p><h1>Welcome, {{ session.get('username') }}.</h1><p class="lead">Found something you are considering? Share it and get thoughtful shopping advice.</p></div>
 <section class="panel">
-<h2>Submit a photo opinion</h2>
+<h2>Ask the DOORI community</h2>
 <form method="post" action="{{ url_for('submit_opinion') }}" enctype="multipart/form-data">
 <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-<label>Choose photo<input type="file" name="photo" accept="image/png,image/jpeg,image/webp" required data-preview-input></label>
+<label>Upload a product photo<input type="file" name="photo" accept="image/png,image/jpeg,image/webp" required data-preview-input></label>
 <div class="preview-wrap" hidden><img id="photo-preview" alt="Selected photo preview"></div>
-<label>Your opinion<select name="opinion" required><option value="">Select an opinion</option><option>Positive</option><option>Negative</option><option>Neutral</option><option>Needs review</option></select></label>
-<label>Comment (optional)<textarea name="comment" rows="3" maxlength="1000" placeholder="Tell us why you chose this opinion..."></textarea></label>
-<button class="button" type="submit">Submit opinion</button>
+<label>What do you think?<select name="opinion" required><option value="">Select an opinion</option><option>Worth buying</option><option>Not worth buying</option><option>Good value</option><option>Need more advice</option></select></label>
+<label>Comment (optional)<textarea name="comment" rows="3" maxlength="1000" placeholder="Share the product name, price or what advice you need..."></textarea></label>
+<button class="button" type="submit">Ask for suggestions</button>
 </form></section>
-<section class="panel"><h2>Your submissions</h2>
+<section class="panel"><h2>Your shopping requests</h2>
 {% if opinions %}<div class="submission-grid">{% for item in opinions %}
 <article class="submission"><img src="{{ url_for('uploaded_file', filename=item.image_name) }}" alt="Your uploaded photo"><div><b>{{ item.opinion }}</b><p>{{ item.comment or 'No comment added.' }}</p><small>{{ item.created_at.strftime('%d %b %Y, %I:%M %p') }} UTC</small></div></article>
-{% endfor %}</div>{% else %}<p class="muted">You have not submitted a photo yet.</p>{% endif %}
+{% endfor %}</div>{% else %}<p class="muted">You have not asked for shopping advice yet.</p>{% endif %}
 </section>
 {% endblock %}

@@ -1,17 +1,24 @@
-{% extends "base.html" %}{% block title %}DOORI — Your opinion matters{% endblock %}
+{% extends "base.html" %}{% block title %}DOORI — Shop smarter. Choose better.{% endblock %}
 {% block content %}
-<section class="hero">
-  <div class="hero-copy">
-    <p class="eyebrow">A SPACE FOR EVERY POINT OF VIEW</p>
-    <h1>Every photo has<br><em>a perspective.</em></h1>
-    <p class="lead">Upload a photo, share your opinion, and help build a thoughtful community. Your feedback and suggestions help DOORI grow.</p>
-    <div class="actions"><a class="button" href="{{ url_for('register') }}">Get started</a><a class="button secondary" href="{{ url_for('user_login') }}">User login</a></div>
+<section class="hero-shop">
+  <div class="hero-image" role="img" aria-label="Fashion collection"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content"><p class="eyebrow light">YOUR STYLE. YOUR CHOICE.</p><h1>Discover<br><em>your style.</em></h1><p>Find pieces you love, explore fresh finds and get thoughtful suggestions before you buy.</p><div class="hero-actions"><a class="button button-orange" href="{{ url_for('explore') }}">Explore collection <span>↗</span></a><a class="hero-text-link" href="{{ url_for('suggestion') }}">Ask the community</a></div></div>
+  <div class="hero-note"><span class="note-dot"></span> Make every purchase count</div>
+</section>
+<section class="category-section">
+  <div class="section-heading"><div><p class="eyebrow">FIND YOUR NEXT FAVOURITE</p><h2>Explore our best<br><em>categories</em></h2></div><p>Thoughtful picks across the things you love — discover something made for you.</p><a class="text-arrow" href="{{ url_for('explore') }}">Shop all <span>↗</span></a></div>
+  <div class="category-grid">
+    <a class="category-card category-fashion" href="{{ url_for('explore', category='Fashion') }}"><img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=850&q=85" alt="Fashion collection"><span>01</span><b>Fashion</b><i>Explore styles ↗</i></a>
+    <a class="category-card category-tech" href="{{ url_for('explore', category='Electronics') }}"><img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=850&q=85" alt="Electronics collection" onerror="this.src='https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=850&q=85'"><span>02</span><b>Electronics</b><i>Explore tech ↗</i></a>
+    <a class="category-card category-shoes" href="{{ url_for('explore', category='Shoes') }}"><img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=850&q=85" alt="Shoes collection"><span>03</span><b>Shoes</b><i>Find your pair ↗</i></a>
+    <a class="category-card category-living" href="{{ url_for('explore', category='Home & Living') }}"><img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=850&q=85" alt="Home and living collection"><span>04</span><b>Home & Living</b><i>Explore spaces ↗</i></a>
   </div>
-  <div class="hero-art"><div class="art-card"><div class="art-sun"></div><div class="art-hill one"></div><div class="art-hill two"></div><span>YOUR VIEW<br>MATTERS</span></div></div>
 </section>
-<section class="feature-grid">
-  <article><b>01 / UPLOAD</b><h3>Share a photo</h3><p>Upload an image in a supported format and add context if you want.</p></article>
-  <article><b>02 / OPINION</b><h3>Choose your view</h3><p>Submit a positive, negative, neutral, or needs-review opinion.</p></article>
-  <article><b>03 / IMPROVE</b><h3>Send suggestions</h3><p>Share ideas with the DOORI team through the suggestion page.</p></article>
+<section class="trending-section"><div class="dark-section-head"><div><p class="eyebrow light">THE DOORI EDIT</p><h2>Signature finds &<br><em>trending picks</em></h2><p>Products from our growing catalogue, selected for curious shoppers.</p></div><form class="product-search" action="{{ url_for('explore') }}"><input name="q" placeholder="Search products" aria-label="Search products"><button aria-label="Search">⌕</button></form></div>
+  {% if products %}<div class="product-grid">{% for product in products %}<article class="product-card"><a class="product-image" href="{{ product.product_url or url_for('explore') }}" {% if product.product_url %}target="_blank" rel="noopener"{% endif %}>{% if product.image_url %}<img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy">{% else %}<div class="product-placeholder"><span>DOORI</span></div>{% endif %}{% if product.featured %}<span class="product-tag">FEATURED</span>{% endif %}</a><div class="product-meta"><div><span class="product-category">{{ product.category }}</span><h3>{{ product.name }}</h3></div>{% if product.price %}<b>{{ product.price }}</b>{% endif %}</div><p class="product-description">{{ product.description or 'A find worth discovering.' }}</p></article>{% endfor %}</div>{% else %}<div class="empty-products"><span class="empty-mark">✳</span><h3>Your next favourite starts here.</h3><p>Our product collection is being curated. Check back soon for fresh finds.</p><a class="button button-orange" href="{{ url_for('suggestion') }}">Ask for a recommendation</a></div>{% endif %}
+  <div class="center-link"><a class="button button-light" href="{{ url_for('explore') }}">Explore all products <span>↗</span></a></div>
 </section>
+<section class="highlight-section"><div class="highlight-image"><img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1100&q=85" alt="Shopping collection"></div><div class="highlight-copy"><p class="eyebrow">A BETTER WAY TO DECIDE</p><h2>Good choices<br>start with <em>good advice.</em></h2><p>Found something you love but not sure if it's right for you? Share a product photo or link and let the DOORI community help you think it through.</p><a class="button" href="{{ url_for('dashboard') if session.get('user_id') and session.get('role') == 'user' else url_for('user_login') }}">Ask for suggestions <span>↗</span></a></div></section>
+<section class="steps-section"><p class="eyebrow">SHOP WITH CONFIDENCE</p><h2>Three steps to a <em>better buy.</em></h2><div class="steps-grid"><article><span>01</span><h3>Discover</h3><p>Browse product ideas and find something that catches your eye.</p></article><article><span>02</span><h3>Ask</h3><p>Share a photo and tell the community what you are considering.</p></article><article><span>03</span><h3>Decide</h3><p>Use different perspectives to make a choice that feels right.</p></article></div></section>
 {% endblock %}

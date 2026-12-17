@@ -1,6 +1,7 @@
 import os, csv, io, uuid, secrets
 from datetime import datetime
 from functools import wraps
+from urllib.parse import urlparse
 
 from flask import Flask, render_template, request, redirect, url_for, flash, session, send_from_directory, abort
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -15,6 +16,7 @@ app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024
 app.config["UPLOAD_FOLDER"] = os.path.join(app.root_path, "uploads")
 ALLOWED_IMAGES = {"png", "jpg", "jpeg", "webp"}
 ALLOWED_DATA = {"csv"}
+os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 
 db = SQLAlchemy(app)
 
@@ -46,6 +48,17 @@ class ContactMessage(db.Model):
     email = db.Column(db.String(160), nullable=False)
     subject = db.Column(db.String(160), nullable=False)
     message = db.Column(db.Text, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+class Product(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(160), nullable=False)
+    category = db.Column(db.String(80), nullable=False, default="Other")
+    price = db.Column(db.String(40), default="")
+    description = db.Column(db.Text, default="")
+    image_url = db.Column(db.String(600), default="")
+    product_url = db.Column(db.String(600), default="")
+    featured = db.Column(db.Boolean, default=False, nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 class DatasetEntry(db.Model):
@@ -90,9 +103,30 @@ def admin_required(fn):
 def allowed_file(filename, extensions):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in extensions
 
+def safe_http_url(value):
+    value = (value or "").strip()
+    if not value:
+        return ""
+    parsed = urlparse(value)
+    return value if parsed.scheme in {"http", "https"} and parsed.netloc else ""
+
 @app.route("/")
 def home():
-    return render_template("index.html")
+    products = Product.query.order_by(Product.featured.desc(), Product.created_at.desc()).limit(8).all()
+    return render_template("index.html", products=products)
+
+@app.route("/explore")
+def explore():
+    term = request.args.get("q", "").strip()
+    category = request.args.get("category", "").strip()
+    query = Product.query
+    if term:
+        query = query.filter((Product.name.ilike(f"%{term}%")) | (Product.description.ilike(f"%{term}%")))
+    if category:
+        query = query.filter(Product.category.ilike(category))
+    products = query.order_by(Product.featured.desc(), Product.created_at.desc()).all()
+    categories = [row[0] for row in db.session.query(Product.category).distinct().order_by(Product.category).all()]
+    return render_template("explore.html", products=products, categories=categories, term=term, selected_category=category)
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
@@ -157,7 +191,7 @@ def submit_opinion():
     if not image or not image.filename or not allowed_file(image.filename, ALLOWED_IMAGES):
         flash("Choose a JPG, JPEG, PNG, or WEBP image.", "error")
         return redirect(url_for("dashboard"))
-    if opinion not in {"Positive", "Negative", "Neutral", "Needs review"}:
+    if opinion not in {"Worth buying", "Not worth buying", "Good value", "Need more advice"}:
         flash("Choose one of the available opinions.", "error")
         return redirect(url_for("dashboard"))
     safe_name = secure_filename(image.filename)
@@ -211,7 +245,61 @@ def admin_dashboard():
         opinions=Opinion.query.order_by(Opinion.created_at.desc()).all(),
         suggestions=Suggestion.query.order_by(Suggestion.created_at.desc()).all(),
         messages=ContactMessage.query.order_by(ContactMessage.created_at.desc()).all(),
-        entries=DatasetEntry.query.order_by(DatasetEntry.created_at.desc()).all())
+        entries=DatasetEntry.query.order_by(DatasetEntry.created_at.desc()).all(),
+        products=Product.query.order_by(Product.created_at.desc()).all())
+
+
+@app.route("/admin/products/add", methods=["POST"])
+@admin_required
+def product_add():
+    name = request.form.get("name", "").strip()
+    if not name:
+        flash("Product name is required.", "error")
+    else:
+        db.session.add(Product(name=name, category=request.form.get("category", "Other").strip() or "Other",
+            price=request.form.get("price", "").strip(), description=request.form.get("description", "").strip(),
+            image_url=safe_http_url(request.form.get("image_url")), product_url=safe_http_url(request.form.get("product_url")),
+            featured=request.form.get("featured") == "on"))
+        db.session.commit()
+        flash("Product added to the DOORI catalogue.", "success")
+    return redirect(url_for("admin_dashboard") + "#products")
+
+@app.route("/admin/products/upload", methods=["POST"])
+@admin_required
+def product_upload():
+    file = request.files.get("products")
+    if not file or not file.filename or not allowed_file(file.filename, ALLOWED_DATA):
+        flash("Upload a CSV file.", "error")
+        return redirect(url_for("admin_dashboard") + "#products")
+    try:
+        reader = csv.DictReader(io.StringIO(file.stream.read().decode("utf-8-sig")))
+        if not reader.fieldnames or "name" not in reader.fieldnames:
+            raise ValueError("CSV must include a name column. Other supported columns: category, price, description, image_url, product_url, featured.")
+        count = 0
+        for row in reader:
+            name = (row.get("name") or "").strip()
+            if not name:
+                continue
+            db.session.add(Product(name=name, category=(row.get("category") or "Other").strip() or "Other",
+                price=(row.get("price") or "").strip(), description=(row.get("description") or "").strip(),
+                image_url=safe_http_url(row.get("image_url")), product_url=safe_http_url(row.get("product_url")),
+                featured=(row.get("featured") or "").strip().lower() in {"1", "true", "yes", "y"}))
+            count += 1
+        db.session.commit()
+        flash(f"Imported {count} products.", "success")
+    except (UnicodeDecodeError, csv.Error, ValueError) as exc:
+        db.session.rollback()
+        flash(f"Product import failed: {exc}", "error")
+    return redirect(url_for("admin_dashboard") + "#products")
+
+@app.route("/admin/products/<int:product_id>/delete", methods=["POST"])
+@admin_required
+def product_delete(product_id):
+    product = Product.query.get_or_404(product_id)
+    db.session.delete(product)
+    db.session.commit()
+    flash("Product removed from catalogue.", "success")
+    return redirect(url_for("admin_dashboard") + "#products")
 
 @app.route("/admin/dataset/add", methods=["POST"])
 @admin_required

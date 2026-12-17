@@ -1,45 +1,51 @@
-# DOORI
+# DOORI — Shopping discovery and recommendation platform
 
-DOORI is a starter photo-opinion website built with HTML, CSS, JavaScript, Python, Flask, and SQLite.
+DOORI is a Flask shopping-discovery website. Users can explore the product catalogue, upload a product photo to request community advice, send suggestions and contact the team. Admins have a separate login and can manage products and import product datasets from CSV.
 
 ## Features
-- Separate user login and admin login
-- User registration
-- Photo upload with an opinion (Positive / Negative / Neutral / Needs review) and optional comment
-- User suggestions form
-- Contact form
-- Admin dashboard to review submissions, suggestions, and contact messages
-- Admin-only dataset entry form and CSV import
+- Premium responsive storefront inspired by the supplied design reference
+- Product categories, search and Explore catalogue
+- Admin product management: add/delete products and import CSV
+- Featured products on the homepage
+- Separate user and admin login routes
+- User shopping-advice photo submissions
+- Suggestions and Contact Us forms
+- Admin inbox and additional labelled-dataset management
+- CSRF-protected POST forms and password hashing
 
-## Run locally
-1. Install Python 3.10+.
-2. Open a terminal in this folder.
-3. Create and activate a virtual environment:
-   - Windows: `py -m venv .venv` then `.venv\Scripts\activate`
-   - macOS/Linux: `python3 -m venv .venv` then `source .venv/bin/activate`
+## Run locally (Windows)
+1. Open CMD in the `DOORI` folder.
+2. Create a virtual environment: `py -m venv .venv`
+3. Activate it: `.venv\\Scripts\\activate`
 4. Install dependencies: `pip install -r requirements.txt`
-5. Set environment variables. Copy `.env.example` to `.env`, then set a strong `SECRET_KEY` and `ADMIN_PASSWORD`.
-   - Flask does not load `.env` automatically in this starter. Set variables in your terminal, or install `python-dotenv` and add `from dotenv import load_dotenv; load_dotenv()` near the top of `app.py`.
-   - Windows PowerShell example:
-     `$env:SECRET_KEY="a-long-random-secret"; $env:ADMIN_USERNAME="admin"; $env:ADMIN_PASSWORD="your-strong-password"`
-6. Start: `python app.py`
-7. Open `http://127.0.0.1:5000`
+5. Copy `.env.example` to `.env`, then set `SECRET_KEY`, `ADMIN_USERNAME`, and `ADMIN_PASSWORD` in your environment. This starter does not automatically load `.env`; set variables in CMD/PowerShell or install python-dotenv and load it.
+6. Run: `python app.py`
+7. Visit `http://127.0.0.1:5000`.
 
-User accounts are created at `/register`. User login is `/login`; admin login is `/admin/login`.
+## Admin login setup
+Set `ADMIN_USERNAME` and `ADMIN_PASSWORD` before starting the app. On startup, the app creates the admin user if it does not already exist. Admin login: `/admin/login`; admin panel: `/admin`.
 
-## Dataset CSV format
-The CSV must have a `label` column. `description` is optional:
+## Product dataset CSV
+Admin dashboard → Product management → Import product dataset.
 
-```csv
-label,description
-Sample A,First sample description
-Sample B,Second sample description
-```
+Required column: `name`. Optional columns:
 
-## Important before deployment
-- Change the secret key and admin password.
-- Turn debug mode off.
-- Use HTTPS and a production WSGI server (for example, Waitress on Windows or Gunicorn on Linux).
-- Store uploads outside the public web root and add malware/content scanning for public deployments.
-- Add rate limiting, email verification, password reset, backups, and a privacy/retention policy.
-- This starter's “dataset” stores labels and descriptions, not model-training image datasets. If you need admin image dataset uploads or ML training, the dataset schema and workflow should be extended for that purpose.
+- `category`
+- `price`
+- `description`
+- `image_url` (publicly accessible image URL)
+- `product_url` (product detail or retailer URL)
+- `featured` (`yes`, `true`, `1` to show a featured tag and prioritize it)
+
+Download `static/product_dataset_template.csv` for a sample. The app imports catalogue records; it does not train an AI model from this CSV.
+
+## Render deployment
+- Build command: `pip install -r requirements.txt`
+- Start command: `gunicorn app:app --bind 0.0.0.0:$PORT`
+- Set environment variables: `SECRET_KEY` (long random value), `ADMIN_USERNAME`, `ADMIN_PASSWORD`, and optionally `DATABASE_URL`.
+- Set `FLASK_DEBUG=0` or leave it unset.
+
+**Persistence note:** Render's free web service filesystem is ephemeral. For production, use a persistent database (such as Render PostgreSQL) and persistent object storage for user-uploaded images. The local SQLite database and uploaded files can be lost on redeploy/restart on an ephemeral instance. Existing deployments with SQLite should back up their data before changing database configuration.
+
+## Existing database compatibility
+The `Product` model creates a new `product` table and does not rename or delete the existing user, opinion, suggestion, contact or dataset tables. SQLAlchemy `create_all()` creates missing tables but does not perform schema migrations for changed columns.
