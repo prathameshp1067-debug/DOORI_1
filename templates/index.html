@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}DOORI — Your opinion matters{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">A SPACE FOR EVERY POINT OF VIEW</p>
+    <h1>Every photo has<br><em>a perspective.</em></h1>
+    <p class="lead">Upload a photo, share your opinion, and help build a thoughtful community. Your feedback and suggestions help DOORI grow.</p>
+    <div class="actions"><a class="button" href="{{ url_for('register') }}">Get started</a><a class="button secondary" href="{{ url_for('user_login') }}">User login</a></div>
+  </div>
+  <div class="hero-art"><div class="art-card"><div class="art-sun"></div><div class="art-hill one"></div><div class="art-hill two"></div><span>YOUR VIEW<br>MATTERS</span></div></div>
+</section>
+<section class="feature-grid">
+  <article><b>01 / UPLOAD</b><h3>Share a photo</h3><p>Upload an image in a supported format and add context if you want.</p></article>
+  <article><b>02 / OPINION</b><h3>Choose your view</h3><p>Submit a positive, negative, neutral, or needs-review opinion.</p></article>
+  <article><b>03 / IMPROVE</b><h3>Send suggestions</h3><p>Share ideas with the DOORI team through the suggestion page.</p></article>
+</section>
+{% endblock %}

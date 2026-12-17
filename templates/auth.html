@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == 'admin' %}Admin login{% else %}Account{% endif %} — DOORI{% endblock %}
+{% block content %}
+<section class="auth-wrap"><div class="auth-panel">
+<p class="eyebrow">{% if mode == 'admin' %}RESTRICTED AREA{% elif mode == 'register' %}JOIN DOORI{% else %}WELCOME BACK{% endif %}</p>
+<h1>{% if mode == 'admin' %}Admin login{% elif mode == 'register' %}Create account{% else %}User login{% endif %}</h1>
+<form method="post">
+<input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+{% if mode == 'register' %}
+<label>Username<input name="username" required minlength="2" autocomplete="username"></label>
+<label>Email<input type="email" name="email" required autocomplete="email"></label>
+{% else %}
+<label>{% if mode == 'admin' %}Admin username{% else %}Username or email{% endif %}<input name="{% if mode == 'admin' %}unused_identity{% else %}identity{% endif %}" value="{% if mode == 'admin' %}admin{% endif %}" {% if mode == 'admin' %}disabled{% endif %} required></label>
+{% if mode == 'admin' %}<input type="hidden" name="identity" value="admin">{% endif %}
+{% endif %}
+<label>Password<input type="password" name="password" required minlength="{% if mode == 'register' %}8{% else %}1{% endif %}" autocomplete="{% if mode == 'register' %}new-password{% else %}current-password{% endif %}"></label>
+<button class="button full" type="submit">{% if mode == 'register' %}Create account{% else %}Sign in{% endif %}</button>
+</form>
+{% if mode == 'register' %}<p class="muted">Already registered? <a href="{{ url_for('user_login') }}">Log in</a></p>{% elif mode == 'login' %}<p class="muted">New to DOORI? <a href="{{ url_for('register') }}">Create an account</a></p>{% endif %}
+</div></section>
+{% endblock %}
