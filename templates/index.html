@@ -7,12 +7,11 @@
   <div class="hero-note"><span class="note-dot"></span> Make every purchase count</div>
 </section>
 <section class="category-section">
-  <div class="section-heading"><div><p class="eyebrow">FIND YOUR NEXT FAVOURITE</p><h2>Explore our best<br><em>categories</em></h2></div><p>Thoughtful picks across the things you love — discover something made for you.</p><a class="text-arrow" href="{{ url_for('explore') }}">Shop all <span>↗</span></a></div>
-  <div class="category-grid">
-    <a class="category-card category-fashion" href="{{ url_for('explore', category='Fashion') }}"><img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=850&q=85" alt="Fashion collection"><span>01</span><b>Fashion</b><i>Explore styles ↗</i></a>
-    <a class="category-card category-tech" href="{{ url_for('explore', category='Electronics') }}"><img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=850&q=85" alt="Electronics collection" onerror="this.src='https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=850&q=85'"><span>02</span><b>Electronics</b><i>Explore tech ↗</i></a>
-    <a class="category-card category-shoes" href="{{ url_for('explore', category='Shoes') }}"><img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=850&q=85" alt="Shoes collection"><span>03</span><b>Shoes</b><i>Find your pair ↗</i></a>
-    <a class="category-card category-living" href="{{ url_for('explore', category='Home & Living') }}"><img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=850&q=85" alt="Home and living collection"><span>04</span><b>Home & Living</b><i>Explore spaces ↗</i></a>
+  <div class="section-heading"><div><p class="eyebrow">FIND YOUR NEXT FAVOURITE</p><h2>Explore our best<br><em>categories</em></h2></div><p>A considered edit of everyday essentials — find the fit that feels like you.</p><a class="text-arrow" href="{{ url_for('explore') }}">Shop all <span>↗</span></a></div>
+  <div class="category-grid category-grid-clothing">
+    <a class="category-card category-shirts" href="{{ url_for('explore', category='Shirts') }}"><img src="https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=900&q=85" alt="Men's shirts collection" loading="lazy"><span>01</span><b>Shirts</b><i>Explore shirts ↗</i></a>
+    <a class="category-card category-tshirts" href="{{ url_for('explore', category='T-Shirts') }}"><img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=85" alt="T-shirts collection" loading="lazy"><span>02</span><b>T-Shirts</b><i>Find your everyday fit ↗</i></a>
+    <a class="category-card category-jeans" href="{{ url_for('explore', category='Jeans') }}"><img src="https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=900&q=85" alt="Jeans collection" loading="lazy"><span>03</span><b>Jeans</b><i>Explore denim ↗</i></a>
   </div>
 </section>
 <section class="trending-section"><div class="dark-section-head"><div><p class="eyebrow light">THE DOORI EDIT</p><h2>Signature finds &<br><em>trending picks</em></h2><p>Products from our growing catalogue, selected for curious shoppers.</p></div><form class="product-search" action="{{ url_for('explore') }}"><input name="q" placeholder="Search products" aria-label="Search products"><button aria-label="Search">⌕</button></form></div>
